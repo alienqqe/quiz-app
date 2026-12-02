@@ -80,8 +80,6 @@ exports.login = async (req, res) => {
     } catch (err) {
       res.clearCookie('refreshToken')
       res.clearCookie('accessToken')
-
-      res.json({ err })
     }
   }
 

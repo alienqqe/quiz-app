@@ -76,7 +76,7 @@ exports.deleteQuiz = async (req, res) => {
 
   try {
     const decoded = jwt.verify(token, REFRESH_SECRET)
-    const id = req.params
+    const { id } = req.params
 
     if (!id) {
       return res.status(400).json({ message: 'Quiz id is required' })
@@ -96,16 +96,22 @@ exports.deleteQuiz = async (req, res) => {
 
     const newHistory = oldHistory.filter((quiz) => quiz.id !== id)
 
-    const { error: updateError } = await supabase
+    if (newHistory.length === oldHistory.length) {
+      return res.status(404).json({ message: 'Quiz not found' })
+    }
+
+    const { data: updatedData, error: updateError } = await supabase
       .from('users')
       .update({ quizes: newHistory })
       .eq('username', decoded.username)
+      .select('quizes')
+      .single()
 
     if (updateError) {
       return res.status(400).json({ message: updateError.message })
     }
 
-    return res.status(200).json({ quizes: newHistory })
+    return res.status(200).json({ quizes: updatedData.quizes || [] })
   } catch (err) {
     console.error(err)
     return res.status(401).json({ message: 'Invalid or expired token' })

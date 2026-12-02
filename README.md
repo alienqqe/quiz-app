@@ -2,7 +2,19 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## Getting Started
 
-First, run the development server:
+The frontend and backend run as separate servers. Copy `.env.example` to
+`.env.local` in the project root. This sets `NEXT_PUBLIC_BACKEND_URL` to
+`http://localhost:4000`. Restart the frontend after changing this setting.
+
+Keep the backend's Supabase settings and token secrets in `app/backend/.env`.
+Start the backend in a separate terminal:
+
+```bash
+cd app/backend
+node index.js
+```
+
+Then, from the project root, run the frontend development server:
 
 ```bash
 npm run dev

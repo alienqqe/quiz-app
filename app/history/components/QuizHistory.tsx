@@ -70,7 +70,10 @@ const QuizHistory = () => {
         return
       }
 
-      setHistory((prev) => prev.filter((item) => item.id !== id))
+      if (!Array.isArray(json.quizes)) {
+        throw new Error('Invalid history response')
+      }
+      setHistory(json.quizes as QuizItem[])
     } catch (err) {
       console.error(err)
       alert('Error deleting record')
@@ -104,8 +107,8 @@ const QuizHistory = () => {
           <p className='text-center'>No past quizzes yet.</p>
         )}
 
-        {historyData.map((quiz, index) => (
-          <div key={index} className='shadow-lg bg-secondary rounded mb-3 p-3'>
+        {historyData.map((quiz) => (
+          <div key={quiz.id} className='shadow-lg bg-secondary rounded mb-3 p-3'>
             <p>
               <strong>Score:</strong> {quiz.count} / {quiz.limit}
             </p>

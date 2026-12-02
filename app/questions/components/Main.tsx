@@ -45,7 +45,8 @@ const Main = () => {
   }, [data])
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-    const value = (e.target as HTMLButtonElement).value
+    if (isAnswered) return
+    const value = e.currentTarget.value
     if (data[0].correctAnswer === value) {
       dispatch(setCount(count + 1))
     }
@@ -103,6 +104,7 @@ const Main = () => {
                   : 'btn-primary'
               } m-1 px-1 py-1 my-2 mx-2`}
               onClick={(e) => handleClick(e)}
+              disabled={isAnswered}
               value={answer}
             >
               {answer}
@@ -118,6 +120,7 @@ const Main = () => {
                 minHeight: '4rem',
                 whiteSpace: 'nowrap',
               }}
+              disabled={isAnswered}
               value={answer}
               className={`btn btn-lg ${
                 answer === data[0].correctAnswer && isAnswered

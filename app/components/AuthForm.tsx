@@ -9,6 +9,17 @@ interface ApiResponse {
   accessToken?: string
   refreshToken?: string
   message?: string
+  error?: string
+}
+
+async function readAuthResponse(response: Response): Promise<ApiResponse> {
+  try {
+    return await response.json()
+  } catch {
+    throw new Error(
+      'The backend returned an invalid response. Check NEXT_PUBLIC_BACKEND_URL and restart the frontend.'
+    )
+  }
 }
 
 export async function apiFetch(
@@ -33,7 +44,9 @@ export async function apiFetch(
       }
     )
 
-    const refreshJSON: ApiResponse = await refreshRes.json()
+    const refreshJSON: ApiResponse = refreshRes.ok
+      ? await readAuthResponse(refreshRes)
+      : {}
     if (refreshJSON.accessToken) {
       dispatch(setToken(refreshJSON.accessToken))
     }
@@ -71,6 +84,11 @@ const AuthForm = ({ mode }: { mode: string }) => {
     setError(null)
     setSuccessMessage(null)
 
+    if (!process.env.NEXT_PUBLIC_BACKEND_URL) {
+      setError('The backend URL is missing. Set NEXT_PUBLIC_BACKEND_URL in .env.local and restart the frontend.')
+      return
+    }
+
     const url =
       mode === 'login'
         ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`
@@ -84,12 +102,12 @@ const AuthForm = ({ mode }: { mode: string }) => {
         credentials: 'include',
       })
 
-      const data: ApiResponse = await res.json()
+      const data = await readAuthResponse(res)
 
       if (!res.ok) {
-        setError(data.message || 'Something went wrong')
+        setError(data.message || data.error || 'Something went wrong')
+        return
       }
-      console.log(data)
 
       if (mode === 'register') {
         setSuccessMessage(data.message || 'Registration successful')
